@@ -20,7 +20,7 @@ describe('order creation helpers', () => {
       status: 'confirmed',
       payment_status: 'pending',
     });
-    expect(getInitialOrderState('payhere')).toEqual({
+    expect(getInitialOrderState('bank_transfer')).toEqual({
       status: 'pending_payment',
       payment_status: 'pending',
     });

@@ -7,7 +7,7 @@ import Select from '@/components/ui/Select';
 import Button from '@/components/ui/Button';
 import { SRI_LANKA_PROVINCES, SRI_LANKA_DISTRICTS, PAYMENT_METHODS } from '@/lib/constants';
 import { formatPrice, getEffectivePrice } from '@/lib/utils';
-import { CreditCard, Truck, Building2 } from 'lucide-react';
+import { Truck, Building2 } from 'lucide-react';
 
 interface CheckoutFormProps {
   profile: Record<string, unknown> | null;
@@ -92,7 +92,6 @@ export default function CheckoutForm({ profile, shippingZones, cart }: CheckoutF
             <h2 className="font-bold text-lg mb-4">Payment Method</h2>
             <div className="space-y-3">
               {[
-                { value: 'payhere', label: 'PayHere Online Payment', desc: 'Pay securely with card or bank', icon: CreditCard },
                 { value: 'cod', label: 'Cash on Delivery', desc: 'Pay when you receive', icon: Truck },
                 { value: 'bank_transfer', label: 'Direct Bank Transfer', desc: 'Transfer to our bank account', icon: Building2 },
               ].map((method) => (

@@ -30,7 +30,6 @@ export const ORDER_STATUSES = [
 ] as const;
 
 export const PAYMENT_METHODS = [
-  { value: 'payhere', label: 'PayHere Online Payment', description: 'Pay securely with PayHere' },
   { value: 'cod', label: 'Cash on Delivery', description: 'Pay when you receive your order' },
   { value: 'bank_transfer', label: 'Direct Bank Transfer', description: 'Transfer to our bank account' },
 ] as const;
