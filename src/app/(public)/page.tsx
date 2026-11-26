@@ -1,180 +1,61 @@
 import { createPublicClient } from "@/lib/supabase/server";
-import Link from "next/link";
-import { Video, Send } from "lucide-react";
-import ProductCarousel from "@/components/product/ProductCarousel";
-import ReviewsShowcase from "@/components/reviews/ReviewsShowcase";
-import { WHATSAPP_LINK } from "@/lib/constants";
-import { Product, Category } from "@/types";
+import dynamic from "next/dynamic";
+import { Video } from "lucide-react";
+import { Product } from "@/types";
 import { hasSupabaseConfig } from "@/lib/supabase/config";
 import { hasSupabasePreview } from "@/lib/product-preview";
-import { demoCategories, demoProducts } from "@/lib/demo-store";
-import {
-  demoPublicReviews,
-  getPublicReviews,
-  PublicReview,
-} from "@/lib/reviews-data";
+import { PublicReview } from "@/lib/reviews-data";
 import ScrollFX from "@/components/motion/ScrollFx";
-import Magnetic from "@/components/motion/Magnetic";
-import HeroSequence from "@/components/HeroSequence";
 import SectionContent from "@/components/motion/SectionContent";
 import ScrollSlideX from "@/components/motion/ScrollSlideX";
-import PerspectiveCarousel from "@/components/product/PerspectiveCarousel";
 import ScrollFlipSection from "@/components/motion/ScrollFlipSection";
 import ScrollSlideLeftToRight from "@/components/motion/ScrollSlideLeftToRight";
-import ScrollSlideRightToLeft from "@/components/motion/ScrollSlideRightToLeft";
 import ScrollSlideBottomToTop from "@/components/motion/ScrollSlideBottomToTop";
-import CommissionsCTA from "@/components/cta/CommissionsCTA";
 import HeroVedio from "@/components/HeroVedio";
 import ProcessPreviewVideo from "@/components/ProcessPreviewVideo";
 
-export const revalidate = 60;
+const PerspectiveCarousel = dynamic(
+  () => import("@/components/product/PerspectiveCarousel"),
+);
+const CommissionsCTA = dynamic(
+  () => import("@/components/cta/CommissionsCTA"),
+);
+const ReviewsShowcase = dynamic(
+  () => import("@/components/reviews/ReviewsShowcase"),
+);
 
-function getDemoHomeData() {
-  return {
-    featured: [],
-    newArrivals: "",
-    bestSellers: "",
-    categories: "",
-    banners: [],
-    reviews: "",
-  };
-}
+export const revalidate = 60;
 
 async function getHomeData() {
   if (!hasSupabaseConfig()) {
-    return getDemoHomeData();
+    return { featured: [] as Product[], reviews: [] as PublicReview[] };
   }
 
-  // Public storefront reads should use the publishable/anon client. RLS has
-  // public read policies for active products, images, categories, and banners.
+  // Public storefront reads should use the publishable/anon client.
   const supabase = createPublicClient();
 
-  const [featured, newArrivals, bestSellers, categories, banners, reviews] =
-    await Promise.all([
-      supabase
-        .from("products")
-        .select("*, product_images(*), product_attributes(*)")
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("products")
-        .select("*, product_images(*), product_attributes(*)")
-        .eq("is_new_arrival", true)
-        .eq("is_active", true)
-        .limit(24),
-      supabase
-        .from("products")
-        .select("*, product_images(*), product_attributes(*)")
-        .eq("is_best_seller", true)
-        .eq("is_active", true)
-        .limit(24),
-      supabase
-        .from("categories")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order")
-        .limit(12),
-      supabase
-        .from("homepage_banners")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order")
-        .limit(5),
-      getPublicReviews(3),
-    ]);
+  const { data, error } = await supabase
+    .from("products")
+    .select("id, name, slug, image_url, model_url, product_images(*), product_attributes(*)")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false })
+    .limit(24);
 
-  // Development-time debug: log featured products and why they may be filtered
-  if (process.env.NODE_ENV !== "production") {
-    try {
-      const items = (featured.data || []).map((p: any) => {
-        const model =
-          p.model_url ||
-          (p.attributes || []).find((a: any) => a?.name === "model_url")
-            ?.value ||
-          null;
-        const images = p.image_url?.length ? p.image_url : p.images || [];
-        const main =
-          images.find((i: any) => i.is_main) ||
-          images[0] ||
-          (p.image_url ? { url: p.image_url } : null);
-        const imageUrl = main ? main.url || main : null;
-        return {
-          id: p.id,
-          slug: p.slug,
-          modelUrl: p.model_url,
-          imageUrl: p.image_url,
-          hasSupabasePreview: hasSupabasePreview(p),
-        };
-      });
-
-      console.log(
-        "DEBUG: featured products count =",
-        (featured.data || []).length,
-      );
-      console.log(
-        "DEBUG featured products preview check:",
-        JSON.stringify(items, null, 2),
-      );
-    } catch (e) {
-      console.log("DEBUG: failed to compute featured preview debug", e);
-    }
+  if (error) {
+    return { featured: [] as Product[], reviews: [] as PublicReview[] };
   }
 
-  if (
-    featured.error ||
-    newArrivals.error ||
-    bestSellers.error ||
-    categories.error
-  ) {
-    return {
-      ...getDemoHomeData(),
-      reviews,
-    };
-  }
-
-  // Server-side: prefer featured items that have Supabase-hosted previews.
-  const rawFeatured = (featured.data || []) as Product[];
-  const supaFeatured = rawFeatured.filter((p) => hasSupabasePreview(p as any));
-
-  let featuredProducts: Product[] = [];
-  if (supaFeatured.length > 0) {
-    featuredProducts = supaFeatured;
-  } else if (rawFeatured.length === 0) {
-    // If there were no featured rows, fall back to recent active products and prefer Supabase previews
-    const { data: recent } = await supabase
-      .from("products")
-      .select("*, product_images(*), attributes(*), product_attributes(*)")
-      .eq("is_active", true)
-      .order("created_at", { ascending: false })
-      .limit(50);
-    const pool = (recent || []) as Product[];
-    const filtered = pool.filter((p) => hasSupabasePreview(p as any));
-    featuredProducts = filtered.length > 0 ? filtered : pool;
-  } else {
-    // There were featured rows but none had Supabase previews — try recent Supabase items, else fall back to raw featured so gallery isn't empty.
-    const { data: recent } = await supabase
-      .from("products")
-      .select("*, product_images(*), attributes(*), product_attributes(*)")
-      .eq("is_active", true)
-      .order("created_at", { ascending: false })
-      .limit(50);
-    const pool = (recent || []) as Product[];
-    const filtered = pool.filter((p) => hasSupabasePreview(p as any));
-    featuredProducts = filtered.length > 0 ? filtered : rawFeatured;
-  }
+  const pool = (data || []) as unknown as Product[];
+  const supaFeatured = pool.filter((p) => hasSupabasePreview(p as any));
 
   return {
-    featured: featuredProducts,
-    newArrivals: (newArrivals.data || []) as Product[],
-    bestSellers: (bestSellers.data || []) as Product[],
-    categories: (categories.data || []) as Category[],
-    banners: banners.data || [],
-    reviews,
+    featured: supaFeatured.length > 0 ? supaFeatured : pool,
+    reviews: [] as PublicReview[],
   };
 }
 
 export default async function HomePage() {
-  const { featured, newArrivals, bestSellers, categories, banners, reviews } =
-    await getHomeData();
+  const { featured, reviews } = await getHomeData();
 
   const craftPoints = [
     {

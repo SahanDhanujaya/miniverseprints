@@ -1,13 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import MediaImage from '@/components/ui/MediaImage';
-import { MessageCircle, Box, ChevronLeft, ChevronRight } from 'lucide-react';
+import { MessageCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Product } from '@/types';
 import { getProductEnquiryLink } from '@/lib/utils';
-import ModelViewerModal from '@/components/3d/ModelViewerModal';
-import { resolveProductModelUrl, hasSupabasePreview, hasSupabaseModel } from '@/lib/product-preview';
+import { resolveProductModelUrl } from '@/lib/product-preview';
+
+const ModelViewerModal = dynamic(() => import('@/components/3d/ModelViewerModal'), {
+  ssr: false,
+});
 
 interface ProductCarouselProps {
   products: Product[];
@@ -114,7 +118,7 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
         <div className="relative mx-auto w-full max-w-5xl h-[360px] sm:h-[420px] md:h-[clamp(360px,42dvh,480px)] flex items-center justify-center overflow-visible [perspective:1200px]">
           {visibleProducts.map((product, index) => {
             const offset = index - activeIndex;
-            if (Math.abs(offset) > 3) return null;
+            if (Math.abs(offset) > 2) return null;
             const isActive = offset === 0;
             const modelUrl = resolveProductModelUrl(product);
             const hasModel = Boolean(modelUrl);
@@ -146,6 +150,7 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
                     src={imageUrl}
                     alt={product.name}
                     fill
+                    loading="lazy"
                     transformWidth={520}
                     sizes="(max-width: 640px) 176px, (max-width: 768px) 208px, 256px"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -240,12 +245,14 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
       </div>
 
       {/* 3D Model Modal */}
-      <ModelViewerModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        modelUrl={activeModelUrl}
-        title={activeModelTitle}
-      />
+      {isModalOpen ? (
+        <ModelViewerModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          modelUrl={activeModelUrl}
+          title={activeModelTitle}
+        />
+      ) : null}
     </>
   );
 }
