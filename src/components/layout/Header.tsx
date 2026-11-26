@@ -30,8 +30,10 @@ export default function Header() {
             {/* Logo */}
             <Link href="/" aria-label="MiniVersePrints home" className="flex items-center">
               <img
-                src="/images/miniverseprints-logo.png"
+                src="/images/miniverseprints-logo.webp"
                 alt="MiniVersePrints"
+                width={180}
+                height={58}
                 className="h-[58px] w-[180px] object-contain"
               />
             </Link>

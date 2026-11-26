@@ -26,7 +26,7 @@ export default function HeroVedio() {
   return (
     <section className="relative min-h-[70vh] h-[72vh] sm:h-screen w-full overflow-hidden bg-background">
       <Image
-        src="/hero-diorama.png"
+        src="/hero-diorama.webp"
         alt="Symbiote eclipse battlefield diorama"
         fill
         priority

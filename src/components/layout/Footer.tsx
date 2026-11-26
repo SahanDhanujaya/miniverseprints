@@ -95,8 +95,11 @@ export default function Footer() {
           <div className="flex flex-col items-start">
             <Link href="/" aria-label="MiniVersePrints home" className="flex items-center mb-3">
               <img
-                src="/images/miniverseprints-logo.png"
+                src="/images/miniverseprints-logo.webp"
                 alt="MiniVersePrints"
+                width={210}
+                height={72}
+                loading="lazy"
                 className="h-[72px] w-[210px] object-contain"
               />
             </Link>

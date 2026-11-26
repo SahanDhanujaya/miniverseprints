@@ -25,6 +25,7 @@ import ScrollSlideRightToLeft from "@/components/motion/ScrollSlideRightToLeft";
 import ScrollSlideBottomToTop from "@/components/motion/ScrollSlideBottomToTop";
 import CommissionsCTA from "@/components/cta/CommissionsCTA";
 import HeroVedio from "@/components/HeroVedio";
+import ProcessPreviewVideo from "@/components/ProcessPreviewVideo";
 
 export const revalidate = 60;
 
@@ -259,16 +260,7 @@ export default async function HomePage() {
                   twoCol
                   leftContent={
                     <div className="relative rounded-2xl overflow-hidden aspect-video border border-white/10 shadow-2xl">
-                      <video
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        preload="metadata"
-                        className="w-full h-full object-cover"
-                      >
-                        <source src="/process-preview.mp4" type="video/mp4" />
-                      </video>
+                      <ProcessPreviewVideo src="/process-preview.mp4" />
                       <div className="absolute bottom-4 left-4 bg-black/70 backdrop-blur-md px-4 py-2 rounded-xl text-xs font-medium border border-white/10 flex items-center gap-2 text-zinc-300">
                         <Video className="w-4 h-4 text-zinc-400" /> Inside the
                         Atelier
