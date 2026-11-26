@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/server';
 import ProductGrid from '@/components/product/ProductGrid';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { Product } from '@/types';
@@ -60,7 +60,7 @@ async function getShopData(searchParams: { [key: string]: string | undefined }) 
     };
   }
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   let productIdsForCategory: string[] | null = null;
 
   if (category) {

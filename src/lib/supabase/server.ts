@@ -1,6 +1,16 @@
 import { createServerClient } from '@supabase/ssr';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { getSupabaseConfig, getSupabaseServiceRoleKey } from './config';
+
+/**
+ * Create a cookie-free Supabase client for public/ISR reads so pages with
+ * `export const revalidate` do not invoke `cookies()` during static/ISR render.
+ */
+export function createPublicClient() {
+  const { url, anonKey } = getSupabaseConfig();
+  return createSupabaseClient(url, anonKey);
+}
 
 export async function createClient() {
   const cookieStore = await cookies();

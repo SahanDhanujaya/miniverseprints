@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/server';
 import { hasSupabaseConfig } from '@/lib/supabase/config';
 import { demoCategories, demoProducts } from '@/lib/demo-store';
 import { Product, Category } from '@/types';
@@ -22,7 +22,7 @@ async function getCollectionData() {
 
   // Public storefront reads should use the publishable/anon client so local
   // development works without exposing or requiring a service-role key.
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [productsRes, categoriesRes] = await Promise.all([
     supabase

@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/server';
 import { GOOGLE_REVIEW_SEARCH_QUERY } from '@/lib/constants';
 import { hasSupabaseConfig } from '@/lib/supabase/config';
 
@@ -224,7 +224,7 @@ export async function getPublicReviews(limit?: number): Promise<PublicReview[]> 
     return limit ? demoPublicReviews.slice(0, limit) : demoPublicReviews;
   }
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const query = supabase
     .from('reviews')
     .select(`

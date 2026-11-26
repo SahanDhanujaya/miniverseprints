@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Video, Send } from "lucide-react";
 import ProductCarousel from "@/components/product/ProductCarousel";
@@ -46,7 +46,7 @@ async function getHomeData() {
 
   // Public storefront reads should use the publishable/anon client. RLS has
   // public read policies for active products, images, categories, and banners.
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [featured, newArrivals, bestSellers, categories, banners, reviews] =
     await Promise.all([
