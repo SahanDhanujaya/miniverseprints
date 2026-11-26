@@ -1,10 +1,12 @@
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import ProductGrid from '@/components/product/ProductGrid';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { Product } from '@/types';
 import { hasSupabaseConfig } from '@/lib/supabase/config';
 import { getDemoCategoryBySlug, getDemoProductsByCategorySlug } from '@/lib/demo-store';
+
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: category.name, description: category.description };
   }
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data: category } = await supabase.from('categories').select('*').eq('slug', slug).single();
   if (!category) return { title: 'Category Not Found' };
   return { title: category.seo_title || category.name, description: category.seo_description || category.description };
@@ -39,7 +41,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     );
   }
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const { data: category } = await supabase.from('categories').select('*').eq('slug', slug).single();
   if (!category) notFound();

@@ -264,6 +264,7 @@ export default async function HomePage() {
                         loop
                         muted
                         playsInline
+                        preload="metadata"
                         className="w-full h-full object-cover"
                       >
                         <source src="/process-preview.mp4" type="video/mp4" />

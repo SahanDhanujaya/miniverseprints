@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Play } from 'lucide-react';
+import MediaImage from '@/components/ui/MediaImage';
 
 interface GalleryItem {
   id: string;
@@ -15,8 +16,31 @@ interface GalleryItem {
 }
 
 function VideoCard({ item }: { item: GalleryItem }) {
+  const cardRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [shouldPreload, setShouldPreload] = useState(false);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldPreload(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldPreload(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const handleToggle = () => {
     if (!videoRef.current) return;
@@ -31,6 +55,7 @@ function VideoCard({ item }: { item: GalleryItem }) {
 
   return (
     <article
+      ref={cardRef}
       onClick={handleToggle}
       className="group relative aspect-[2/3] overflow-hidden rounded-2xl bg-zinc-950 border border-white/10 shadow-lg cursor-pointer select-none"
     >
@@ -40,7 +65,7 @@ function VideoCard({ item }: { item: GalleryItem }) {
         loop
         muted
         playsInline
-        preload="metadata"
+        preload={shouldPreload ? 'metadata' : 'none'}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         className="w-full h-full object-cover bg-black"
@@ -74,10 +99,14 @@ function VideoCard({ item }: { item: GalleryItem }) {
 function ImageCard({ item }: { item: GalleryItem }) {
   return (
     <article className="group relative aspect-[2/3] overflow-hidden rounded-2xl bg-zinc-950 border border-white/10 shadow-lg select-none">
-      <img
+      <MediaImage
         src={item.media_url}
         alt={item.title}
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        fill
+        transformWidth={520}
+        loading="lazy"
+        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-black/95 via-black/80 to-transparent p-5 pt-20 transition-transform duration-300 group-hover:translate-y-0 z-10 flex flex-col justify-end">
         <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-zinc-300">

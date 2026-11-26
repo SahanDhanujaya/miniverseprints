@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
+import MediaImage from '@/components/ui/MediaImage';
 import { MessageCircle, Box, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Product } from '@/types';
 import { getProductEnquiryLink } from '@/lib/utils';
@@ -43,13 +43,6 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
 
   // Keep the deck centred while giving side cards enough room at every breakpoint.
   const cardOffset = Math.min(180, Math.max(92, viewportWidth * 0.14));
-
-  useEffect(() => {
-    // Debug: log incoming products and how many are visible
-    // (browser console)
-    // eslint-disable-next-line no-console
-    console.log('PerspectiveCarousel: products', products?.length, 'visible', visibleProducts.length);
-  }, [products, visibleProducts.length]);
 
   // Auto-play the carousel every 3.5 seconds unless hovered or modal is open
   useEffect(() => {
@@ -121,6 +114,7 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
         <div className="relative mx-auto w-full max-w-5xl h-[360px] sm:h-[420px] md:h-[clamp(360px,42dvh,480px)] flex items-center justify-center overflow-visible [perspective:1200px]">
           {visibleProducts.map((product, index) => {
             const offset = index - activeIndex;
+            if (Math.abs(offset) > 3) return null;
             const isActive = offset === 0;
             const modelUrl = resolveProductModelUrl(product);
             const hasModel = Boolean(modelUrl);
@@ -133,7 +127,7 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
 
             return (
               <motion.div
-                key={`${product.id}-${index}`}
+                key={product.id || index}
                 onClick={() => setActiveIndex(index)}
                 className="absolute w-44 h-60 sm:w-52 sm:h-72 md:w-60 md:h-80 lg:w-64 lg:h-96 rounded-[20px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] cursor-pointer border border-white/15 bg-zinc-900 group"
                 animate={{
@@ -148,10 +142,11 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
               >
                 {/* Image & Shimmer Overlay */}
                 <div className="relative w-full h-full">
-                  <Image
+                  <MediaImage
                     src={imageUrl}
                     alt={product.name}
                     fill
+                    transformWidth={520}
                     sizes="(max-width: 640px) 176px, (max-width: 768px) 208px, 256px"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     draggable={false}

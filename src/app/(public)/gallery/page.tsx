@@ -1,10 +1,12 @@
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/server';
 import GalleryGrid from './GalleryGrid';
+
+export const revalidate = 60;
 
 export const metadata = { title: 'Gallery', description: 'Printing process and final output gallery' };
 
 export default async function GalleryPage() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data: items } = await supabase
     .from('gallery_items')
     .select('*')
